@@ -3,12 +3,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Wayland
 import Caelestia.Config
 import Caelestia.I18n
 import Caelestia.Scheme
 import qs.components
-import qs.components.containers
 import qs.components.controls
 import qs.services
 import qs.modules.nexus.common
@@ -23,7 +21,6 @@ PageBase {
     property bool canUndo: false
     property string statusBannerText: ""
     property bool statusBannerError: false
-    property bool identifyActive: false
 
     // Drag state isolated from draftMonitors so monitor delegates are never recreated mid-drag
     property bool isDragging: false
@@ -469,8 +466,8 @@ PageBase {
     }
 
     function triggerIdentify(): void {
-        identifyActive = true;
-        identifyTimer.restart();
+        for (const screen of Screens.screens)
+            ShellState.componentsFor(screen)?.panels?.identify.show();
     }
 
     function autoAlignRow(): void {
@@ -572,87 +569,6 @@ PageBase {
                 root.canUndo = false;
                 if (!root.statusBannerError)
                     root.statusBannerText = "";
-            }
-        }
-
-        Timer {
-            id: identifyTimer
-
-            interval: 3000
-            onTriggered: root.identifyActive = false
-        }
-
-        Variants {
-            model: root.identifyActive ? Quickshell.screens : []
-
-            StyledWindow {
-                id: identifyWin
-
-                required property ShellScreen modelData
-
-                readonly property var monInfo: {
-                    const list = root.draftMonitors;
-                    for (let i = 0; i < list.length; i++) {
-                        if (list[i].name === modelData.name)
-                            return list[i];
-                    }
-                    return null;
-                }
-
-                screen: modelData
-                name: "display-identify"
-                WlrLayershell.layer: WlrLayer.Overlay
-                WlrLayershell.exclusionMode: ExclusionMode.Ignore
-                WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-                anchors.bottom: true
-                anchors.left: true
-                implicitWidth: badgeCard.implicitWidth + 48
-                implicitHeight: badgeCard.implicitHeight + 48
-                mask: Region {}
-
-                StyledRect {
-                    id: badgeCard
-
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    implicitWidth: badgeRow.implicitWidth + Tokens.padding.extraLarge * 2
-                    implicitHeight: badgeRow.implicitHeight + Tokens.padding.large * 2
-                    radius: Tokens.rounding.extraLarge
-                    color: Colours.palette.primaryContainer
-                    border.width: 2
-                    border.color: Colours.palette.primary
-
-                    RowLayout {
-                        id: badgeRow
-
-                        anchors.centerIn: parent
-                        spacing: Tokens.spacing.large
-
-                        StyledText {
-                            text: identifyWin.monInfo ? String(identifyWin.monInfo.index) : "?"
-                            color: Colours.palette.onPrimaryContainer
-                            font.pixelSize: 56
-                            font.bold: true
-                        }
-
-                        ColumnLayout {
-                            spacing: 2
-
-                            StyledText {
-                                text: identifyWin.monInfo ? identifyWin.monInfo.shortLabel : identifyWin.modelData.name
-                                color: Colours.palette.onPrimaryContainer
-                                font: Tokens.font.title.large
-                            }
-
-                            StyledText {
-                                text: identifyWin.monInfo ? `${identifyWin.monInfo.name} · ${identifyWin.monInfo.width}×${identifyWin.monInfo.height}` : ""
-                                color: Colours.palette.onPrimaryContainer
-                                opacity: 0.8
-                                font: Tokens.font.body.medium
-                            }
-                        }
-                    }
-                }
             }
         }
 

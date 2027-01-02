@@ -204,6 +204,9 @@ StyledWindow {
             osd.transform: Matrix4x4 {
                 matrix: blobs.osd.deformMatrix
             }
+            identify.transform: Matrix4x4 {
+                matrix: blobs.identify.deformMatrix
+            }
             notifications.transform: Matrix4x4 {
                 matrix: blobs.notifications.deformMatrix
             }

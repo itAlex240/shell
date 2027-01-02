@@ -26,6 +26,7 @@ Item {
     readonly property alias notifications: notifsBg
     readonly property alias utilities: utilsBg
     readonly property alias popouts: popoutBg
+    readonly property alias identify: identifyBg
 
     BlobGroup {
         id: blobGroup
@@ -85,6 +86,13 @@ Item {
         deformAmount: 0.25
         x: root.panels.osdWrapper.x + root.panels.osd.x + root.bar.implicitWidth
         implicitWidth: root.panels.osd.width
+    }
+
+    PanelBg {
+        id: identifyBg
+
+        panel: root.panels.identify
+        deformAmount: 0.2
     }
 
     PanelBg {
