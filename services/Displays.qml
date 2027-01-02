@@ -49,16 +49,25 @@ Singleton {
     function shortLabelFor(mon: var): string {
         const name = String(mon?.name ?? "").trim();
         if (isInternalName(name))
-            return Tr.tr("Built-in (%1)").arg(name);
+            return Tr.tr("Built-in");
+
+        const isCode = s => s.toLowerCase().startsWith("0x");
+
         const model = String(mon?.model ?? "").trim();
-        if (model && !model.toLowerCase().startsWith("0x"))
+        if (model && !isCode(model))
             return model;
-        const desc = String(mon?.description ?? "").trim();
-        if (desc) {
-            const parts = desc.split(/\s+/);
-            return parts.length >= 2 ? `${parts[0]} ${parts[1]}` : desc.slice(0, 20);
-        }
-        return name;
+
+        const make = String(mon?.make ?? "").trim();
+        const serial = String(mon?.serial ?? "").trim();
+        let desc = String(mon?.description ?? "").trim();
+        if (make && desc.startsWith(make))
+            desc = desc.slice(make.length).trim();
+        if (serial && desc.endsWith(serial))
+            desc = desc.slice(0, -serial.length).trim();
+
+        if (desc && !isCode(desc))
+            return desc;
+        return make || name;
     }
 
     function formatScale(scale: real): string {

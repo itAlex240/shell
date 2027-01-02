@@ -4,6 +4,7 @@ import Caelestia.Config
 import qs.components
 import qs.modules.bar as Bar
 import qs.modules.dashboard as Dashboard
+import qs.modules.displayidentify as DisplayIdentify
 import qs.modules.launcher as Launcher
 import qs.modules.notifications as Notifications
 import qs.modules.osd as Osd
@@ -34,6 +35,7 @@ Item {
     readonly property alias utilities: utilities
     readonly property alias toasts: toasts
     readonly property alias sidebar: sidebar
+    readonly property alias identify: identify
 
     anchors.fill: parent
     anchors.margins: borderThickness
@@ -107,6 +109,17 @@ Item {
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
+    }
+
+    DisplayIdentify.Wrapper {
+        id: identify
+
+        screen: root.screen
+        screenState: root.screenState
+        obstacles: [dashboard, popoutsWrapper, notifications, sidebar]
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
     }
 
     Dashboard.Wrapper {
