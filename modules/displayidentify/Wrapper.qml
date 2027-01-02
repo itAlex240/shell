@@ -56,7 +56,8 @@ Item {
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
 
-        asynchronous: true
+        // Not asynchronous: incubation only advances while the window owning the incubation controller renders,
+        // so every screen but one would stall until the timer closes the panel
         active: root.screenState.identify || root.visible
 
         sourceComponent: Content {
